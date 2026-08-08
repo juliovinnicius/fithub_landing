@@ -1,26 +1,111 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   FitHub · tema Pulse
+   Mesmos valores de lib/design_system/tokens/fh_colors.dart no
+   app Flutter (fithub_atleta). Ao mudar um token aqui, mude la.
+   ============================================================ */
+@theme {
+  /* Base */
+  --color-page: #fafaf7;
+  --color-page-elevated: #ffffff;
+  --color-page-sunken: #f2f1ec;
+  --color-page-inverse: #0f1410;
+
+  --color-surface: #ffffff;
+  --color-surface-2: #f7f6f1;
+  --color-surface-3: #efeee8;
+
+  --color-line: #e6e4dc;
+  --color-line-strong: #d4d2c8;
+
+  /* Texto */
+  --color-fg: #0f1410;
+  --color-fg-muted: #5c6360;
+  --color-fg-subtle: #8a908c;
+  --color-fg-inverse: #fafaf7;
+
+  /* Acento — lima signature. Escasso por design: CTA primario
+     e no maximo um destaque por secao. Texto sobre lima e sempre
+     --color-accent-ink, nunca branco (nao passa contraste). */
+  --color-accent: #e8ff4d;
+  --color-accent-hover: #d9f03a;
+  --color-accent-ink: #0f1410;
+  --color-accent-bg: #faffe0;
+
+  /* Primaria — verde-floresta institucional */
+  --color-primary: #0f3d2e;
+  --color-primary-hover: #154a38;
+  --color-primary-ink: #fafaf7;
+
+  /* Semanticas */
+  --color-success: #16a34a;
+  --color-warn: #f59e0b;
+  --color-danger: #dc2626;
+  /* vermelho legivel sobre fundo tinta — #dc2626 nao passa contraste no escuro */
+  --color-danger-soft: #fca5a5;
+  --color-info: #0ea5e9;
+  --color-streak: #ff6b35;
+  --color-streak-bg: #fff1ea;
+
+  /* Tipografia */
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+
+  /* Raio */
+  --radius-card: 1rem;
+  --radius-card-lg: 1.25rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* compensa o header fixo ao pular para uma ancora */
+    scroll-padding-top: 5.5rem;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-page);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Assinatura do wordmark: peso 800, tracking negativo */
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Largura confortavel de leitura */
+  .measure {
+    max-width: 68ch;
+  }
 }

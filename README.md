@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FitHub · Landing page
 
-## Getting Started
+Landing de captação de leads B2B (empresas e condomínios) para a FitHub.
 
-First, run the development server:
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zod.
+Todas as rotas são estáticas (SSG).
+
+## Rodando
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # preencha NEXT_PUBLIC_SITE_URL
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Outros comandos: `npm run build`, `npm start`, `npm run lint`, `npx tsc --noEmit`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Onde mexer
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Quero mudar | Arquivo |
+|---|---|
+| Textos, preços, FAQ, etapas | `src/lib/content.ts` |
+| Cores, tipografia, raio | `src/app/globals.css` (bloco `@theme`) |
+| Campos e validação do formulário | `src/lib/leads.ts` |
+| O que acontece com o lead enviado | `src/lib/leads.ts` → `deliverLead()` |
+| Ordem das seções | `src/app/page.tsx` |
+| Imagem de compartilhamento | `src/app/opengraph-image.tsx` |
 
-## Learn More
+### Tokens de cor
 
-To learn more about Next.js, take a look at the following resources:
+O tema **Pulse** em `globals.css` replica
+`lib/design_system/tokens/fh_colors.dart` do app Flutter (`fithub_atleta`).
+Ao alterar um token aqui, altere lá também — landing e produto precisam parecer
+a mesma empresa.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Duas regras que sustentam o visual:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Lima (`--color-accent`) é escassa.** Só no CTA primário e em no máximo um
+  destaque por seção. Se aparecer em tudo, deixa de significar "clique aqui".
+- **Texto sobre lima é sempre `--color-accent-ink`**, nunca branco — lima com
+  branco não passa contraste.
 
-## Deploy on Vercel
+## Formulário de lead
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+O CTA de cada seção carrega `data-tipo-preset="empresa" | "condominio"`.
+`LeadForm` escuta o clique e já abre o formulário com o tipo selecionado — esse
+campo é o que segmenta o lead entre as duas frentes comerciais.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`deliverLead()` hoje só registra no log do servidor. **Plugue o destino real
+(CRM, planilha, e-mail transacional) naquele ponto.** Credencial só via variável
+de ambiente listada no `.env.example`; nunca literal no código.
+
+Proteção contra bot: campo honeypot `website`, invisível para humanos. Se vier
+preenchido, a submissão é descartada com resposta de sucesso.
+
+## Antes de publicar
+
+- [ ] Trocar a ilustração do app no hero por screenshots reais do `fithub_atleta`
+      (`src/components/hero.tsx`, função `AppPreview`)
+- [ ] Preencher razão social e CNPJ no rodapé (`src/components/site-footer.tsx`)
+- [ ] Confirmar o e-mail de contato em `src/lib/content.ts` (`CONTATO`)
+- [ ] Revisar juridicamente `/privacidade` e `/termos` — hoje são rascunhos
+- [ ] Plugar o destino do lead em `deliverLead()`
+- [ ] Conferir se os preços ainda batem com
+      `docs/business/plano_empresa_fithub.html` do repo `fithub_atleta`
+
+**Sem prova social inventada.** A operação está em piloto — não há depoimentos,
+logos de cliente nem métricas de uso na página, e não devem ser adicionados
+antes de existirem de fato.
