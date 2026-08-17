@@ -17,14 +17,20 @@ export const leadSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .email('Informe um e-mail válido.')
-    .max(160),
+    .pipe(z.email('Informe um e-mail válido.').max(160)),
+  /**
+   * Opcional de proposito: telefone obrigatorio derruba a conversao do topo de
+   * funil e o numero pode ser pedido na conversa. Se vier preenchido, validamos.
+   */
   telefone: z
     .string()
     .trim()
-    .min(10, 'Informe um telefone com DDD.')
     .max(20)
-    .regex(/^[0-9()+\-\s]+$/, 'Use apenas números, espaços, parênteses e traços.'),
+    .refine(
+      (valor) => valor === '' || /^[0-9()+\-\s]{10,}$/.test(valor),
+      'Informe um telefone com DDD (só números, espaços, parênteses e traços) ou deixe em branco.',
+    )
+    .optional(),
   organizacao: z.string().trim().min(2, 'Informe o nome da organização.').max(160),
   tipo: z.enum(TIPOS_ORGANIZACAO, {
     message: 'Selecione empresa ou condomínio.',
@@ -39,30 +45,56 @@ export const leadSchema = z.object({
 
 export type Lead = z.infer<typeof leadSchema>;
 
+/** Quanto esperamos pelo destino antes de desistir — o submit do usuario fica parado nesse tempo. */
+const TIMEOUT_MS = 8_000;
+
 /**
- * Destino do lead.
+ * Entrega o lead no destino configurado em `LEADS_WEBHOOK_URL`.
  *
- * TODO: plugar o CRM / planilha / e-mail transacional real aqui.
- * Toda credencial deve vir de variavel de ambiente (veja .env.example),
- * nunca literal neste arquivo — ele vai versionado.
+ * Webhook generico de proposito: aponta para n8n, Zapier, Make ou CRM sem
+ * mexer no codigo. A credencial mora na URL e vem do ambiente — nunca literal
+ * aqui, este arquivo vai versionado.
  *
- * Exemplo de implementacao futura:
- *   const url = process.env.LEADS_WEBHOOK_URL;
- *   if (!url) throw new Error('LEADS_WEBHOOK_URL nao configurada');
- *   await fetch(url, { method: 'POST', body: JSON.stringify(lead) });
+ * Lanca em caso de falha. Quem chama precisa tratar: responder sucesso sem ter
+ * entregado significa perder o lead sem ninguem saber.
  */
 export async function deliverLead(lead: Lead): Promise<void> {
   // o honeypot nao segue adiante
-  const payload = { ...lead, website: undefined };
+  const { website: _honeypot, ...dados } = lead;
 
-  // Nao logamos telefone e e-mail em producao para nao vazar contato em log.
-  console.info('[lead] recebido', {
-    tipo: payload.tipo,
-    organizacao: payload.organizacao,
-    tamanho: payload.tamanho,
+  const url = process.env.LEADS_WEBHOOK_URL;
+
+  if (!url) {
+    // Em dev, seguir sem destino mantem o formulario testavel.
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn('[lead] LEADS_WEBHOOK_URL nao configurada — lead so logado (dev)', dados);
+      return;
+    }
+    // Em producao, falhar alto: o usuario ve o fallback de e-mail em vez de um
+    // "recebemos seu contato" mentiroso.
+    throw new Error('LEADS_WEBHOOK_URL nao configurada: o lead nao tem destino.');
+  }
+
+  const resposta = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      ...dados,
+      origem: 'landing',
+      recebidoEm: new Date().toISOString(),
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    cache: 'no-store',
   });
 
-  if (process.env.NODE_ENV !== 'production') {
-    console.debug('[lead] payload completo (apenas em dev)', payload);
+  if (!resposta.ok) {
+    throw new Error(`webhook de leads respondeu ${resposta.status}`);
   }
+
+  // Log de sucesso sem dado de contato: serve para medir volume, nao para reter PII.
+  console.info('[lead] entregue', {
+    tipo: dados.tipo,
+    organizacao: dados.organizacao,
+    tamanho: dados.tamanho,
+  });
 }

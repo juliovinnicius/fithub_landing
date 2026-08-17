@@ -170,6 +170,12 @@ export type Plano = {
   atletas: string;
   preco: string;
   sufixo?: string;
+  /**
+   * Valor por atleta na capacidade cheia da faixa. Existe para o comprador
+   * comparar com o que ele conhece (personal, convenio) e para o desconto por
+   * volume ficar visivel. Precisa bater com preco / atletas.
+   */
+  porAtleta?: string;
   nota: string;
   destaque?: boolean;
 };
@@ -180,6 +186,7 @@ export const PLANOS_EMPRESAS: Plano[] = [
     atletas: 'Até 10 atletas',
     preco: 'R$ 1.000',
     sufixo: '/mês',
+    porAtleta: 'R$ 100',
     nota: 'Ideal para o primeiro contrato e empresas pequenas.',
   },
   {
@@ -187,6 +194,7 @@ export const PLANOS_EMPRESAS: Plano[] = [
     atletas: 'Até 25 atletas',
     preco: 'R$ 2.250',
     sufixo: '/mês',
+    porAtleta: 'R$ 90',
     nota: 'Desconto por volume, com gestão de grupos.',
     destaque: true,
   },
@@ -195,6 +203,7 @@ export const PLANOS_EMPRESAS: Plano[] = [
     atletas: 'Até 50 atletas',
     preco: 'R$ 4.000',
     sufixo: '/mês',
+    porAtleta: 'R$ 80',
     nota: 'Operação padronizada e relatórios recorrentes.',
   },
   {
@@ -202,6 +211,7 @@ export const PLANOS_EMPRESAS: Plano[] = [
     atletas: 'Até 100 atletas',
     preco: 'R$ 7.000',
     sufixo: '/mês',
+    porAtleta: 'R$ 70',
     nota: 'Inclui gestão ativa de engajamento e campanhas.',
   },
   {
@@ -211,6 +221,24 @@ export const PLANOS_EMPRESAS: Plano[] = [
     nota: 'Dimensionado conforme capacidade de educadores e suporte.',
   },
 ];
+
+/**
+ * Preco de entrada do contrato corporativo, em BRL, para o JSON-LD de Offer.
+ * Precisa bater com o plano Start acima — anunciar em rich result um preco que
+ * nao existe na pagina e motivo de penalidade no Google.
+ */
+export const PRECO_ENTRADA_EMPRESAS = 1000;
+
+/**
+ * Redutores de risco da decisao de compra. Estavam so no FAQ, escondidos atras
+ * de um accordion — a objecao aparece na hora de olhar preco, e a resposta
+ * precisa estar ali.
+ */
+export const GARANTIAS = [
+  { titulo: 'Sem fidelidade', texto: 'Contrato mensal, encerrável com aviso de 30 dias.' },
+  { titulo: 'Sem taxa de implantação', texto: 'Do fechamento ao primeiro treino na mesma semana.' },
+  { titulo: 'Adesão visível', texto: 'Relatório de uso desde a primeira semana, não no fim.' },
+] as const;
 
 export const FAQ = [
   {
@@ -255,9 +283,15 @@ export const FAQ = [
   },
 ] as const;
 
-/** Contato — ajuste para os canais reais antes de publicar. */
+/**
+ * Contato — ajuste para os canais reais antes de publicar.
+ * Campos vazios simplesmente nao renderizam; nada de placeholder no ar.
+ */
 export const CONTATO = {
   email: 'contato@fithub.com.br',
+  /** Formato internacional so com digitos, ex.: 5511999999999. Vazio esconde o botao. */
   whatsapp: '',
   razaoSocial: 'FitHub',
+  /** CNPJ formatado, ex.: 12.345.678/0001-90. Vazio esconde a linha no rodape. */
+  cnpj: '',
 } as const;

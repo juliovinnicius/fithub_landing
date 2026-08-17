@@ -1,6 +1,6 @@
 import { CtaLink } from '@/components/ui/cta';
 import { Section, SectionHeading } from '@/components/ui/section';
-import { PLANOS_EMPRESAS } from '@/lib/content';
+import { GARANTIAS, PLANOS_EMPRESAS } from '@/lib/content';
 
 export function Planos() {
   return (
@@ -33,12 +33,19 @@ export function Planos() {
 
             <p className="text-sm font-semibold text-fg-muted">{plano.atletas}</p>
 
-            <p className="flex items-baseline gap-1">
-              <span className="text-3xl font-extrabold tracking-tight">{plano.preco}</span>
-              {plano.sufixo ? (
-                <span className="text-sm font-semibold text-fg-muted">{plano.sufixo}</span>
+            <div>
+              <p className="flex items-baseline gap-1">
+                <span className="text-3xl font-extrabold tracking-tight">{plano.preco}</span>
+                {plano.sufixo ? (
+                  <span className="text-sm font-semibold text-fg-muted">{plano.sufixo}</span>
+                ) : null}
+              </p>
+              {plano.porAtleta ? (
+                <p className="mt-1 text-sm text-fg-subtle">
+                  {plano.porAtleta} por atleta na faixa cheia
+                </p>
               ) : null}
-            </p>
+            </div>
 
             <p className="text-sm leading-relaxed text-fg-muted">{plano.nota}</p>
 
@@ -56,8 +63,19 @@ export function Planos() {
 
       <p className="mt-6 text-sm text-fg-subtle">
         Valores mensais por organização, para atletas ativos. A empresa pode custear integralmente
-        ou subsidiar parte do valor para o colaborador.
+        ou subsidiar parte do valor para o colaborador. Para comparação: acompanhamento individual
+        com personal trainer costuma custar de R$ 300 a R$ 600 por pessoa, por mês.
       </p>
+
+      {/* Redutores de risco na altura da decisao, nao escondidos no FAQ */}
+      <dl className="mt-8 grid gap-6 border-t border-line pt-8 sm:grid-cols-3">
+        {GARANTIAS.map((item) => (
+          <div key={item.titulo}>
+            <dt className="text-sm font-bold text-fg">{item.titulo}</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-fg-muted">{item.texto}</dd>
+          </div>
+        ))}
+      </dl>
 
       {/* Condominios */}
       <div className="mt-10 grid gap-6 rounded-card-lg border border-line bg-page-sunken p-8 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">

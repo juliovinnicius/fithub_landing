@@ -64,7 +64,10 @@ export function LeadForm() {
         </p>
       ) : null}
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset
+        className="flex flex-col gap-3"
+        {...erroProps(`${id}-tipo`, erro('tipo'))}
+      >
         <legend className="mb-3 text-sm font-bold text-fg-inverse">
           Você representa uma…
         </legend>
@@ -95,24 +98,24 @@ export function LeadForm() {
             </label>
           ))}
         </div>
-        {erro('tipo') ? <FieldError>{erro('tipo')}</FieldError> : null}
+        {erro('tipo') ? <FieldError id={`${id}-tipo-erro`}>{erro('tipo')}</FieldError> : null}
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id={`${id}-nome`} name="nome" label="Nome completo" erro={erro('nome')}>
+        <Field id={`${id}-nome`} label="Nome completo" erro={erro('nome')}>
           <input
             id={`${id}-nome`}
             name="nome"
             type="text"
             required
             autoComplete="name"
+            {...erroProps(`${id}-nome`, erro('nome'))}
             className={inputClass(erro('nome'))}
           />
         </Field>
 
         <Field
           id={`${id}-organizacao`}
-          name="organizacao"
           label="Empresa ou condomínio"
           erro={erro('organizacao')}
         >
@@ -122,13 +125,13 @@ export function LeadForm() {
             type="text"
             required
             autoComplete="organization"
+            {...erroProps(`${id}-organizacao`, erro('organizacao'))}
             className={inputClass(erro('organizacao'))}
           />
         </Field>
 
         <Field
           id={`${id}-email`}
-          name="email"
           label="E-mail corporativo"
           erro={erro('email')}
         >
@@ -139,24 +142,25 @@ export function LeadForm() {
             required
             autoComplete="email"
             inputMode="email"
+            {...erroProps(`${id}-email`, erro('email'))}
             className={inputClass(erro('email'))}
           />
         </Field>
 
         <Field
           id={`${id}-telefone`}
-          name="telefone"
           label="Telefone ou WhatsApp"
+          opcional
           erro={erro('telefone')}
         >
           <input
             id={`${id}-telefone`}
             name="telefone"
             type="tel"
-            required
             autoComplete="tel"
             inputMode="tel"
             placeholder="(00) 00000-0000"
+            {...erroProps(`${id}-telefone`, erro('telefone'))}
             className={inputClass(erro('telefone'))}
           />
         </Field>
@@ -164,7 +168,6 @@ export function LeadForm() {
 
       <Field
         id={`${id}-tamanho`}
-        name="tamanho"
         label="Quantas pessoas seriam atendidas"
         erro={erro('tamanho')}
       >
@@ -173,6 +176,7 @@ export function LeadForm() {
           name="tamanho"
           required
           defaultValue=""
+          {...erroProps(`${id}-tamanho`, erro('tamanho'))}
           className={inputClass(erro('tamanho'))}
         >
           <option value="" disabled>
@@ -188,7 +192,6 @@ export function LeadForm() {
 
       <Field
         id={`${id}-mensagem`}
-        name="mensagem"
         label="Algo que a gente deva saber"
         opcional
         erro={erro('mensagem')}
@@ -197,6 +200,7 @@ export function LeadForm() {
           id={`${id}-mensagem`}
           name="mensagem"
           rows={3}
+          {...erroProps(`${id}-mensagem`, erro('mensagem'))}
           className={`${inputClass(erro('mensagem'))} resize-y`}
         />
       </Field>
@@ -233,16 +237,22 @@ function inputClass(erro?: string) {
   }`;
 }
 
+/**
+ * Liga o campo a mensagem de erro. Sem isso o erro aparece na tela mas o leitor
+ * de tela nunca o anuncia — o usuario ouve so "campo invalido", sem o motivo.
+ */
+function erroProps(id: string, erro?: string) {
+  return erro ? { 'aria-invalid': true, 'aria-describedby': `${id}-erro` } : {};
+}
+
 function Field({
   id,
-  name,
   label,
   opcional,
   erro,
   children,
 }: {
   id: string;
-  name: string;
   label: string;
   opcional?: boolean;
   erro?: string;
@@ -257,7 +267,7 @@ function Field({
         ) : null}
       </label>
       {children}
-      {erro ? <FieldError id={`${name}-erro`}>{erro}</FieldError> : null}
+      {erro ? <FieldError id={`${id}-erro`}>{erro}</FieldError> : null}
     </div>
   );
 }

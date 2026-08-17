@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { CONTATO, NAV } from '@/lib/content';
 
 export function SiteFooter() {
-  const ano = 2026;
+  // Avaliado no build. A pagina e estatica, entao o ano acompanha o deploy —
+  // melhor que um literal que envelhece em silencio no dia 1o de janeiro.
+  const ano = new Date().getFullYear();
 
   return (
     <footer className="border-t border-fg-inverse/12 bg-page-inverse text-fg-inverse">
@@ -64,8 +66,9 @@ export function SiteFooter() {
           <p>
             © {ano} {CONTATO.razaoSocial}. Todos os direitos reservados.
           </p>
-          {/* TODO: preencher razao social completa e CNPJ antes de publicar */}
-          <p>CNPJ 00.000.000/0001-00</p>
+          {/* Renderiza so quando houver CNPJ real em CONTATO. Numero placeholder
+              visivel em producao custa mais credibilidade do que a ausencia dele. */}
+          {CONTATO.cnpj ? <p>CNPJ {CONTATO.cnpj}</p> : null}
         </div>
       </div>
     </footer>

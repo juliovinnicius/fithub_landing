@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter_Tight } from 'next/font/google';
 
+import { CONTATO, PRECO_ENTRADA_EMPRESAS as precoDeEntrada } from '@/lib/content';
+import { SITE_URL as siteUrl } from '@/lib/site';
+
 import './globals.css';
 
 const interTight = Inter_Tight({
@@ -8,8 +11,6 @@ const interTight = Inter_Tight({
   variable: '--font-inter-tight',
   display: 'swap',
 });
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://fithub.com.br';
 
 const descricao =
   'Programa de acompanhamento físico personalizado para empresas e condomínios: anamnese, plano individualizado por educador físico, acompanhamento no app e relatórios de adesão agregados.';
@@ -60,12 +61,42 @@ export const viewport: Viewport = {
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'FitHub',
-  url: siteUrl,
-  logo: `${siteUrl}/brand/fithub-icon-512.png`,
-  description: descricao,
-  areaServed: 'BR',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteUrl}/#organizacao`,
+      name: 'FitHub',
+      url: siteUrl,
+      logo: `${siteUrl}/brand/fithub-icon-512.png`,
+      description: descricao,
+      areaServed: 'BR',
+      email: CONTATO.email,
+    },
+    {
+      '@type': 'Service',
+      name: 'FitHub para empresas e condomínios',
+      serviceType: 'Programa de acompanhamento físico corporativo',
+      provider: { '@id': `${siteUrl}/#organizacao` },
+      areaServed: { '@type': 'Country', name: 'Brasil' },
+      description: descricao,
+      /**
+       * Preco de entrada declarado. Se PLANOS_EMPRESAS mudar, este numero muda —
+       * anunciar preco que nao existe na pagina gera penalidade de rich result.
+       */
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'BRL',
+        price: precoDeEntrada,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          priceCurrency: 'BRL',
+          price: precoDeEntrada,
+          unitText: 'MÊS',
+        },
+        url: `${siteUrl}/#planos`,
+      },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

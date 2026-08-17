@@ -1,5 +1,6 @@
 'use server';
 
+import { CONTATO } from './content';
 import { deliverLead, leadSchema } from './leads';
 
 export type FormState = {
@@ -47,11 +48,19 @@ export async function submitLead(
   try {
     await deliverLead(parsed.data);
   } catch (error) {
-    console.error('[lead] falha ao entregar', error);
+    /**
+     * Destino fora do ar. Aqui — e so aqui — logamos o contato completo: e a
+     * unica chance de recuperar o lead manualmente. No caminho de sucesso o
+     * log continua sem PII.
+     */
+    console.error('[lead] falha ao entregar — recuperar deste log', {
+      erro: error instanceof Error ? error.message : error,
+      lead: { ...parsed.data, website: undefined },
+    });
+
     return {
       status: 'error',
-      message:
-        'Não conseguimos registrar seu contato agora. Tente de novo em instantes ou escreva para contato@fithub.com.br.',
+      message: `Não conseguimos registrar seu contato agora. Tente de novo em instantes ou escreva para ${CONTATO.email}.`,
     };
   }
 
